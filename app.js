@@ -23,7 +23,7 @@ function readEntries(type) {
     ));
 }
 
-function appendItem(parent, { title, subtitle, dates, description, details }) {
+function appendItem(parent, { title, subtitle, dates, description, details, url }) {
   const item = document.createElement('div');
   item.className = 'doc-item';
 
@@ -38,6 +38,16 @@ function appendItem(parent, { title, subtitle, dates, description, details }) {
     heading.appendChild(dateText);
   }
   item.appendChild(heading);
+
+  if (url) {
+    const link = document.createElement('a');
+    link.className = 'doc-item-link';
+    link.href = url.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = displayUrl(url);
+    item.appendChild(link);
+  }
 
   if (subtitle) {
     const sub = document.createElement('p');
@@ -72,14 +82,60 @@ function appendItem(parent, { title, subtitle, dates, description, details }) {
   parent.appendChild(item);
 }
 
+function parseHttpUrl(input) {
+  const value = input.value.trim();
+  if (!value || !input.validity.valid) return null;
+  const url = new URL(value);
+  return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
+}
+
+function displayUrl(url) {
+  const path = url.pathname === '/' ? '' : url.pathname;
+  return `${url.hostname}${path}${url.search}${url.hash}`;
+}
+
 function updatePreview() {
   const name = fieldValue('#name');
   const headline = fieldValue('#headline');
   setText('[data-preview="name"]', name, 'Your Name');
   setText('[data-preview="headline"]', headline, 'Your professional headline');
 
-  const contact = ['#email', '#phone', '#location'].map(fieldValue).filter(Boolean).join(' · ');
-  setText('[data-preview="contact"]', contact, 'email@example.com · City, Country');
+  const phone = fieldValue('#phone').replace(/^\+?91[\s-]*/, '').trim();
+  const emailUsername = fieldValue('#email');
+  const emailDomain = document.getElementById('email-domain').value;
+  const email = emailUsername
+    ? (emailUsername.includes('@') ? emailUsername : `${emailUsername}${emailDomain}`)
+    : '';
+  const dateOfBirth = fieldValue('#date-of-birth');
+  const portfolioUrl = parseHttpUrl(document.getElementById('portfolio'));
+  let formattedDateOfBirth = '';
+  if (dateOfBirth) {
+    const [year, month, day] = dateOfBirth.split('-').map(Number);
+    formattedDateOfBirth = new Intl.DateTimeFormat(undefined, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    }).format(new Date(year, month - 1, day));
+  }
+  const contact = [
+    email,
+    phone ? `+91 ${phone}` : '',
+    formattedDateOfBirth ? `DOB: ${formattedDateOfBirth}` : '',
+    fieldValue('#location')
+  ].filter(Boolean).join(' · ');
+  setText('[data-preview="contact"]', contact, portfolioUrl ? '' : 'email@example.com · City, Country');
+  const portfolioLink = document.getElementById('preview-portfolio');
+  const portfolioSeparator = document.getElementById('preview-portfolio-separator');
+  portfolioLink.hidden = !portfolioUrl;
+  portfolioSeparator.hidden = !portfolioUrl || !contact;
+  if (portfolioUrl) {
+    const path = portfolioUrl.pathname === '/' ? '' : portfolioUrl.pathname;
+    portfolioLink.href = portfolioUrl.href;
+    portfolioLink.textContent = `${portfolioUrl.hostname}${path}${portfolioUrl.search}${portfolioUrl.hash}`;
+  } else {
+    portfolioLink.removeAttribute('href');
+    portfolioLink.textContent = '';
+  }
   setText('[data-preview="summary"]', fieldValue('#summary'),
     'Your professional summary will appear here. Share what you’re studying, what you’re good at, and the kind of opportunity you’re looking for.');
 
@@ -124,8 +180,15 @@ function updatePreview() {
 
   const projects = document.getElementById('preview-projects');
   projects.replaceChildren();
-  readEntries('projects').filter((entry) => Object.values(entry).some(Boolean)).forEach((project) => {
-    appendItem(projects, { title: project.name || 'Project', description: project.description });
+  const projectCards = Array.from(document.querySelectorAll('#projects-list .repeat-card'));
+  readEntries('projects').forEach((project, index) => {
+    if (!Object.values(project).some(Boolean)) return;
+    const projectUrl = parseHttpUrl(projectCards[index].querySelector('[data-key="url"]'));
+    appendItem(projects, {
+      title: project.name || 'Project',
+      description: project.description,
+      url: projectUrl
+    });
   });
 
   const preview = document.getElementById('resume-preview');
@@ -220,6 +283,24 @@ document.addEventListener('click', (event) => {
 });
 
 form.addEventListener('input', updatePreview);
+document.getElementById('email').addEventListener('input', (event) => {
+  const email = event.currentTarget;
+  const match = email.value.match(/^(.+)(@(gmail|yahoo|outlook|hotmail|icloud)\.com)$/i);
+  if (match) {
+    email.value = match[1];
+    document.getElementById('email-domain').value = match[2].toLowerCase();
+  }
+});
+document.getElementById('email-domain').addEventListener('change', updatePreview);
+form.addEventListener('focusout', (event) => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement) || input.type !== 'url') return;
+  const value = input.value.trim();
+  if (value && !/^[a-z][a-z\d+.-]*:/i.test(value)) {
+    input.value = `https://${value}`;
+  }
+  updatePreview();
+});
 document.getElementById('font-family').addEventListener('change', updatePreview);
 document.getElementById('font-size').addEventListener('input', (event) => {
   document.getElementById('font-size-label').textContent = event.target.value;

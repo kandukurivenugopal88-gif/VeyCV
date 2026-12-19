@@ -76,9 +76,11 @@
             <div class="form-grid">
               <label class="field field-wide">Full name <span class="required">*</span><input name="name" id="name" placeholder="e.g. Alex Morgan" required maxlength="80"></label>
               <label class="field field-wide">Professional headline<input name="headline" id="headline" placeholder="e.g. Computer Science Student" maxlength="100"></label>
-              <label class="field">Email<input name="email" id="email" type="email" placeholder="alex@email.com" maxlength="120"></label>
-              <label class="field">Phone<input name="phone" id="phone" type="tel" placeholder="+1 (555) 000-0000" maxlength="40"></label>
-              <label class="field field-wide">Location or portfolio link<input name="location" id="location" placeholder="City, Country · portfolio.com" maxlength="120"></label>
+              <label class="field">Email<span class="gmail-input-wrap"><input name="email" id="email" type="text" inputmode="email" autocomplete="email" pattern="[^@\s]+" title="Enter the part of your email address before @." placeholder="your.name" maxlength="80"><select id="email-domain" aria-label="Email provider"><option value="@gmail.com">@gmail.com</option><option value="@yahoo.com">@yahoo.com</option><option value="@outlook.com">@outlook.com</option><option value="@hotmail.com">@hotmail.com</option><option value="@icloud.com">@icloud.com</option></select></span></label>
+              <label class="field">Phone<span class="phone-input-wrap"><span class="phone-prefix" aria-hidden="true">+91</span><input name="phone" id="phone" type="tel" autocomplete="tel-national" placeholder="98765 43210" maxlength="20"></span></label>
+              <label class="field field-wide">Date of Birth (optional)<input name="dateOfBirth" id="date-of-birth" type="date" autocomplete="bday"></label>
+              <label class="field field-wide">Location<input name="location" id="location" placeholder="City, Country" maxlength="120"></label>
+              <label class="field field-wide">GitHub / Portfolio link (optional)<input name="portfolio" id="portfolio" type="url" autocomplete="url" pattern="https?://.+" title="Enter a web link, such as github.com/username." placeholder="https://github.com/username" maxlength="200"></label>
               <label class="field field-wide">About you <span class="field-hint">A short professional summary</span><textarea name="summary" id="summary" rows="4" placeholder="Curious computer science student with a passion for building accessible, useful products. Experienced in..." maxlength="700"></textarea><button type="button" class="ai-button" id="polish-summary"><span>✦</span> Quick polish my summary</button><span class="helper-text" id="ai-status" aria-live="polite">Simple writing cleanup runs in your browser. Live AI needs a connected service.</span></label>
             </div>
 
@@ -114,7 +116,7 @@
             <div class="preview-topbar"><div><span class="live-dot"></span> LIVE PREVIEW</div><button type="button" id="preview-print" class="preview-print" aria-label="Print preview or save as PDF">↗ <span>Print</span></button></div>
             <div class="preview-canvas">
               <article id="resume-preview" class="resume-document" aria-label="Resume document preview">
-                <header class="doc-header"><h1 data-preview="name">Your Name</h1><p class="doc-headline" data-preview="headline">Your professional headline</p><p class="doc-contact" data-preview="contact">email@example.com · City, Country</p></header>
+                <header class="doc-header"><h1 data-preview="name">Your Name</h1><p class="doc-headline" data-preview="headline">Your professional headline</p><p class="doc-contact"><span data-preview="contact">email@example.com · City, Country</span><span id="preview-portfolio-separator" aria-hidden="true" hidden> · </span><a id="preview-portfolio" target="_blank" rel="noopener noreferrer" hidden></a></p></header>
                 <section class="doc-section" data-section="summary"><h2>Profile</h2><p data-preview="summary">Your professional summary will appear here. Share what you’re studying, what you’re good at, and the kind of opportunity you’re looking for.</p></section>
                 <section class="doc-section" data-section="experience"><h2>Experience</h2><div class="doc-items" id="preview-experience"><p class="doc-empty">Add experience to show it here.</p></div></section>
                 <section class="doc-section" data-section="education"><h2>Education</h2><div class="doc-items" id="preview-education"><p class="doc-empty">Add your education to show it here.</p></div></section>
@@ -181,6 +183,7 @@
         <button type="button" class="remove-entry" aria-label="Remove project">×</button>
         <div class="form-grid">
           <label class="field field-wide">Project name<input data-key="name" placeholder="e.g. Campus events app" maxlength="100"></label>
+          <label class="field field-wide">Project URL (optional)<input data-key="url" type="url" pattern="https?://.+" title="Enter a web link, such as github.com/your-project." placeholder="https://github.com/username/project" maxlength="200"></label>
           <label class="field field-wide">What did you build or achieve?<textarea data-key="description" rows="2" placeholder="Created a mobile-first event finder using React and a campus events API." maxlength="500"></textarea></label>
         </div>
       </fieldset>
